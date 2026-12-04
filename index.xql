@@ -110,68 +110,39 @@ declare function idx:get-classification($header as element()?, $scheme as xs:str
  :
  : hsg-jinks's sitewide search filters FRUS documents by date through
  : Lucene fields on each division (frus-search-date-min/max for range
- : queries, hsg-date-min/max for fast sorting). In hsg-shell these came
- : from frus:doc-dateTime-min/max attributes stamped onto every div by a
- : preprocessing XSL (frus repo, schema/update-frus-doc-dates.xsl); the
- : v2 data model dropped those attributes, so the same derivation now
- : happens at index time: take the first dateline (outside attachments)
- : that carries a machine-readable date, low end from @from/@notBefore/
- : @when, high end from @to/@notAfter/@when, normalized to US Eastern
- : (fixed -05:00, matching hsg-shell and modules/frus-dates.xqm in
- : hsg-jinks). Divisions without dateline dates yield no field and are
- : simply invisible to date filtering, as before.
+ : queries, hsg-date-min/max for fast sorting). hsg-shell indexed them
+ : from the frus:doc-dateTime-min/-max attributes on each div (normalized
+ : by the frus repo's schema/update-frus-doc-dates.xsl): the string
+ : fields as translate(@frus:doc-dateTime-min, ':-', ''), the binary
+ : fields as the attribute itself. frus-tei carries the same normalized
+ : values in each division file's header, as the @notBefore and
+ : @notAfter of teiHeader/profileDesc/settingDesc/setting/date[@type =
+ : 'frus-doc-dateTime'], and the fields take them verbatim, as hsg-shell
+ : did. A missing or empty attribute yields no field.
  :)
 
-declare %private function idx:frus-first-dateline-date($div as element(tei:div), $attrs as xs:string+) as xs:string? {
-    let $dates := $div//tei:dateline[not(ancestor::*[local-name() = 'attachment'])]//tei:date
-    let $date := ($dates[@*[name() = $attrs and . ne '']])[1]
-    return (for $attr in $attrs return $date/@*[name() = $attr][. ne ''])[1]/string()
-};
-
-declare %private function idx:frus-normalize-low($s as xs:string?) as xs:dateTime? {
-    try {
-        let $dt :=
-            if ($s castable as xs:dateTime) then xs:dateTime($s)
-            else if ($s castable as xs:date) then xs:dateTime($s || 'T00:00:00')
-            else if (matches($s, '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$')) then xs:dateTime($s || ':00')
-            else if (matches($s, '^\d{4}-\d{2}$')) then xs:dateTime($s || '-01T00:00:00')
-            else if (matches($s, '^\d{4}$')) then xs:dateTime($s || '-01-01T00:00:00')
-            else ()
-        return $dt ! adjust-dateTime-to-timezone(., xs:dayTimeDuration('-PT5H'))
-    } catch * { () }
-};
-
-declare %private function idx:frus-normalize-high($s as xs:string?) as xs:dateTime? {
-    try {
-        let $dt :=
-            if ($s castable as xs:dateTime) then xs:dateTime($s)
-            else if ($s castable as xs:date) then xs:dateTime($s || 'T23:59:59')
-            else if (matches($s, '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$')) then xs:dateTime($s || ':59')
-            else if (matches($s, '^\d{4}-\d{2}$')) then
-                xs:dateTime($s || '-' || day-from-date(xs:date($s || '-01') + xs:yearMonthDuration('P1M') - xs:dayTimeDuration('P1D')) || 'T23:59:59')
-            else if (matches($s, '^\d{4}$')) then xs:dateTime($s || '-12-31T23:59:59')
-            else ()
-        return $dt ! adjust-dateTime-to-timezone(., xs:dayTimeDuration('-PT5H'))
-    } catch * { () }
+declare %private function idx:frus-doc-dateTime($div as element(tei:div), $attr as xs:string) as xs:string? {
+    root($div)/tei:TEI/tei:teiHeader/tei:profileDesc/tei:settingDesc/tei:setting
+        /tei:date[@type eq 'frus-doc-dateTime']/@*[local-name() eq $attr][. ne '']/string()
 };
 
 declare function idx:frus-date-min($div as element(tei:div)) as xs:dateTime? {
-    idx:frus-normalize-low(idx:frus-first-dateline-date($div, ("from", "notBefore", "when")))
+    idx:frus-doc-dateTime($div, 'notBefore') ! xs:dateTime(.)
 };
 
 declare function idx:frus-date-max($div as element(tei:div)) as xs:dateTime? {
-    idx:frus-normalize-high(idx:frus-first-dateline-date($div, ("to", "notAfter", "when")))
+    idx:frus-doc-dateTime($div, 'notAfter') ! xs:dateTime(.)
 };
 
-(: Range-queryable string form: xs:dateTime with ':' and '-' removed,
- : e.g. 19850708T0000000500; identical to what hsg-shell stored and what
- : hsg-jinks's search.xqm builds on the query side. :)
+(: Range-queryable string form: the value with ':' and '-' removed, e.g.
+ : 19850708T0000000500, as hsg-shell stored it and as hsg-jinks's
+ : search.xqm builds its range endpoints. :)
 declare function idx:frus-date-min-string($div as element(tei:div)) as xs:string? {
-    idx:frus-date-min($div) ! translate(string(.), ':-', '')
+    idx:frus-doc-dateTime($div, 'notBefore') ! translate(., ':-', '')
 };
 
 declare function idx:frus-date-max-string($div as element(tei:div)) as xs:string? {
-    idx:frus-date-max($div) ! translate(string(.), ':-', '')
+    idx:frus-doc-dateTime($div, 'notAfter') ! translate(., ':-', '')
 };
 
 declare function idx:frus-volume-id($div as element(tei:div)) as xs:string? {
