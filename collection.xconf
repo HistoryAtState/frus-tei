@@ -102,7 +102,8 @@
                  ignore and inline rules below applied (a field with an
                  expression gets its result's string value, which applies
                  neither and runs adjacent elements together). Facets and the
-                 other fields take the division, (tei:text//tei:div)[1]; a file
+                 other fields take the division, tei:text/tei:body/tei:div
+                 (where every division file has it, never nested); a file
                  without one (a volume's root file) yields empty values.
                  Fields carry no "if" guards because conditional field storage
                  silently breaks on current eXist. -->
@@ -130,8 +131,8 @@
                 <inline qname="tei:ref"/>
                 <facet dimension="hsg-category" expression="'documents'"/>
                 <facet dimension="hsg-publication" expression="'frus'"/>
-                <facet dimension="frus-volume-id" expression="(tei:text//tei:div)[1] ! idx:frus-volume-id(.)"/>
-                <facet dimension="frus-division-type" expression="(tei:text//tei:div)[1] ! idx:frus-division-type(.)"/>
+                <facet dimension="frus-volume-id" expression="tei:text/tei:body/tei:div ! idx:frus-volume-id(.)"/>
+                <facet dimension="frus-division-type" expression="tei:text/tei:body/tei:div ! idx:frus-division-type(.)"/>
                 <!-- TODO: `if="@type = ('section', 'document')"`  see HistoryAtState/hsg-jinks-data#15-->
                 <!-- The text fields: the same extracted text, analyzed
                      differently (see the chains above). None is stored:
@@ -143,14 +144,14 @@
                 <field name="hsg-fulltext-cased" analyzer="cased" store="no"/>
                 <field name="hsg-fulltext-punct" analyzer="punct" store="no"/>
                 <field name="hsg-fulltext-literal" analyzer="literal" store="no"/>
-                <field name="hsg-url" expression="(tei:text//tei:div)[1] ! idx:frus-url(.)"/>
-                <field name="frus-search-date-min" expression="(tei:text//tei:div)[1] ! idx:frus-date-min-string(.)"/>
-                <field name="frus-search-date-max" expression="(tei:text//tei:div)[1] ! idx:frus-date-max-string(.)"/>
-                <field name="hsg-date-min" expression="(tei:text//tei:div)[1] ! idx:frus-date-min(.)" binary="true" type="xs:dateTime"/>
-                <field name="hsg-date-max" expression="(tei:text//tei:div)[1] ! idx:frus-date-max(.)" binary="true" type="xs:dateTime"/>
+                <field name="hsg-url" expression="tei:text/tei:body/tei:div ! idx:frus-url(.)"/>
+                <field name="frus-search-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min-string(.)"/>
+                <field name="frus-search-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max-string(.)"/>
+                <field name="hsg-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min(.)" binary="true" type="xs:dateTime"/>
+                <field name="hsg-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max(.)" binary="true" type="xs:dateTime"/>
                 <!-- The division's text, as before (not the footnotes): the
                      model reads only the first 128 tokens anyway. -->
-                <vector-field name="hsg-embedding" expression="(tei:text//tei:div)[1]"
+                <vector-field name="hsg-embedding" expression="tei:text/tei:body/tei:div"
                     dimension="384" similarity="cosine"
                     embedding="local" model="all-MiniLM-L6-v2"/>
             </text>
