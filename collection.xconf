@@ -86,12 +86,6 @@
                     <filter name="porterStem"/>
                 </query>
             </analyzer>
-            <text match="/tei:TEI/tei:text">
-                <facet dimension="frus-volume-id" expression="(ancestor::tei:TEI//tei:bibl[@type='frus-volume-id'], ancestor::tei:TEI/@xml:id/string())[1]"/>
-                <facet dimension="frus-division-type" expression="ancestor::tei:TEI//tei:bibl[@type='frus-division-type']"/>
-                <field name="file" expression="util:document-name(.)"/>
-                <field name="text" expression="."/>
-            </text>
             <!-- Division-level index backing hsg-jinks's sitewide search
                  (OP#1316), on each division file's tei:TEI rather than its
                  tei:div. Every v2 division file holds exactly one division,
