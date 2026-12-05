@@ -127,6 +127,11 @@
                 <facet dimension="hsg-publication" expression="'frus'"/>
                 <facet dimension="frus-volume-id" expression="tei:text/tei:body/tei:div ! idx:frus-volume-id(.)"/>
                 <facet dimension="frus-division-type" expression="tei:text/tei:body/tei:div ! idx:frus-division-type(.)"/>
+                <!-- "leaf" for a division whose text is all its own, "container"
+                     for one that includes other divisions; none for a table of
+                     contents (idx:frus-search-role). Search lists leaves and
+                     rolls containers up above them. -->
+                <facet dimension="frus-search-role" expression="tei:text/tei:body/tei:div ! idx:frus-search-role(.)"/>
                 <!-- TODO: `if="@type = ('section', 'document')"`  see HistoryAtState/hsg-jinks-data#15-->
                 <!-- The text fields: the same extracted text, analyzed
                      differently (see the chains above). None is stored:
@@ -138,14 +143,24 @@
                 <field name="hsg-fulltext-cased" analyzer="cased" store="no"/>
                 <field name="hsg-fulltext-punct" analyzer="punct" store="no"/>
                 <field name="hsg-fulltext-literal" analyzer="literal" store="no"/>
+                <!-- A volume's own title, number and years ("China,
+                     1973–1976", "Volume XVIII", "1969–1976"), not the series
+                     title every volume shares, for the search page's rollup
+                     of volume titles. Only a volume's _includes.xml has a
+                     seriesStmt of its own: the other files xi:include it. -->
+                <field name="hsg-volume-title" analyzer="plain" store="no"
+                    expression="tei:teiHeader//tei:seriesStmt/tei:title[@type = ('volume', 'volume-number', 'sub-series')]"/>
                 <field name="hsg-url" expression="tei:text/tei:body/tei:div ! idx:frus-url(.)"/>
                 <field name="frus-search-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min-string(.)"/>
                 <field name="frus-search-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max-string(.)"/>
                 <field name="hsg-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min(.)" binary="true" type="xs:dateTime"/>
                 <field name="hsg-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max(.)" binary="true" type="xs:dateTime"/>
                 <!-- The division's text, as before (not the footnotes): the
-                     model reads only the first 128 tokens anyway. -->
-                <vector-field name="hsg-embedding" expression="tei:text/tei:body/tei:div"
+                     model reads only the first 128 tokens anyway. Every
+                     division with a search role gets one, containers too, so
+                     their titles can be found by meaning; search filters by
+                     role. Tables of contents get none. -->
+                <vector-field name="hsg-embedding" expression="tei:text/tei:body/tei:div[exists(idx:frus-search-role(.))]"
                     dimension="384" similarity="cosine"
                     embedding="local" model="all-MiniLM-L6-v2"/>
             </text>
