@@ -165,7 +165,8 @@
                      model reads only the first 128 tokens anyway. Every
                      division with a search role gets one, containers too, so
                      their titles can be found by meaning; search filters by
-                     role. Tables of contents get none. -->
+                     role. Tables of contents and divisions not yet published
+                     (division types ending in "-pending") get none. -->
                 <vector-field name="hsg-embedding" expression="tei:text/tei:body/tei:div[exists(idx:frus-search-role(.))]"
                     dimension="384" similarity="cosine"
                     embedding="local" model="all-MiniLM-L6-v2"/>
