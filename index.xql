@@ -146,6 +146,19 @@ declare function idx:frus-date-max-string($div as element(tei:div)) as xs:string
     idx:frus-doc-dateTime($div, 'notAfter') ! translate(., ':-', '')
 };
 
+(: The day of a division's earliest date (@notBefore), YYYY-MM-DD, for the
+ : search timeline: the `date` field, and the hierarchical `date` facet of
+ : its year, month and day, which counts a search's hits per year, month or
+ : day from the index and filters a search to the dates picked on the
+ : timeline. They are the field and facet the jinks timeline profile reads.
+ : Every dated division has one; a division whose dates span several days
+ : has its first. :)
+declare function idx:frus-date-day($div as element(tei:div)) as xs:string? {
+    let $min := idx:frus-doc-dateTime($div, 'notBefore')
+    where matches($min, '^\d{4}-\d{2}-\d{2}')
+    return substring($min, 1, 10)
+};
+
 declare function idx:frus-volume-id($div as element(tei:div)) as xs:string? {
     (root($div)//tei:teiHeader//tei:bibl[@type = 'frus-volume-id']/string(),
      root($div)/tei:TEI/@xml:id/string())[. ne ''][1]

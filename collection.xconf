@@ -132,6 +132,11 @@
                      contents (idx:frus-search-role). Search lists leaves and
                      rolls containers up above them. -->
                 <facet dimension="frus-search-role" expression="tei:text/tei:body/tei:div ! idx:frus-search-role(.)"/>
+                <!-- The year, month and day of a division's earliest date, for
+                     the search timeline's counts and date picks; with the
+                     date field below, what the jinks timeline profile reads
+                     (idx:frus-date-day). -->
+                <facet dimension="date" expression="tei:text/tei:body/tei:div ! idx:frus-date-day(.) => tokenize('-')" hierarchical="yes"/>
                 <!-- TODO: `if="@type = ('section', 'document')"`  see HistoryAtState/hsg-jinks-data#15-->
                 <!-- The text fields: the same extracted text, analyzed
                      differently (see the chains above). None is stored:
@@ -153,6 +158,7 @@
                 <field name="hsg-url" expression="tei:text/tei:body/tei:div ! idx:frus-url(.)"/>
                 <field name="frus-search-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min-string(.)"/>
                 <field name="frus-search-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max-string(.)"/>
+                <field name="date" expression="tei:text/tei:body/tei:div ! idx:frus-date-day(.)" type="xs:date"/>
                 <field name="hsg-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min(.)" binary="true" type="xs:dateTime"/>
                 <field name="hsg-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max(.)" binary="true" type="xs:dateTime"/>
                 <!-- The division's text, as before (not the footnotes): the
