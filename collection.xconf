@@ -1,5 +1,5 @@
 <collection xmlns="http://exist-db.org/collection-config/1.0">
-    <index xmlns:tei="http://www.tei-c.org/ns/1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:dbk="http://docbook.org/ns/docbook">
+    <index xmlns:tei="http://www.tei-c.org/ns/1.0" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:dbk="http://docbook.org/ns/docbook">
         <fulltext default="none" attributes="false"/>
         <!-- vector-store=db: persist embeddings in vector.dbx (eXist 7 with the
              vector extension). hsg-embedding backs hybrid sitewide search in
@@ -86,35 +86,66 @@
                     <filter name="porterStem"/>
                 </query>
             </analyzer>
-            <text match="/tei:TEI/tei:text">
-                <facet dimension="frus-volume-id" expression="(ancestor::tei:TEI//tei:bibl[@type='frus-volume-id'], ancestor::tei:TEI/@xml:id/string())[1]"/>
-                <facet dimension="frus-division-type" expression="ancestor::tei:TEI//tei:bibl[@type='frus-division-type']"/>
-                <field name="file" expression="util:document-name(.)"/>
-                <field name="text" expression="."/>
-            </text>
             <!-- Division-level index backing hsg-jinks's sitewide search
-                 (OP#1316). Every v2 division file holds exactly one tei:div;
-                 fields carry no "if" guards because conditional field storage
-                 silently breaks on current eXist; undated or non-document
-                 divisions simply yield empty expressions instead. -->
-            <text qname="tei:div">
+                 (OP#1316), on each division file's tei:TEI rather than its
+                 tei:div. Every v2 division file holds exactly one division,
+                 so a TEI hit stands for it; the TEI's extracted text is the
+                 division's text followed by its footnotes, which v2 keeps in
+                 tei:standOff, outside the div. The text fields have no
+                 expression, so they get eXist's extracted text, with the
+                 ignore and inline rules below applied (a field with an
+                 expression gets its result's string value, which applies
+                 neither and runs adjacent elements together). Facets and the
+                 other fields take the division, tei:text/tei:body/tei:div
+                 (where every division file has it, never nested); a file
+                 without one (a volume's root file) yields empty values.
+                 Fields carry no "if" guards because conditional field storage
+                 silently breaks on current eXist. -->
+            <text qname="tei:TEI">
+                <!-- Left out, adding no space: the header (metadata), page
+                     images, forme work, graphics, generated divisions, and
+                     a volume file's xi:includes. Empty milestones (pb, cb,
+                     anchor) are not ignored: they carry no text, and as
+                     block elements they add a space, which keeps the words
+                     either side apart where a pb falls mid-sentence with no
+                     whitespace ("gained<pb/>by"). -->
+                <ignore qname="tei:teiHeader"/>
+                <ignore qname="tei:facsimile"/>
+                <ignore qname="tei:fw"/>
+                <ignore qname="tei:graphic"/>
+                <ignore qname="tei:divGen"/>
+                <ignore qname="xi:include"/>
+                <!-- Inline elements join the text around them; only hi and
+                     ref abut word characters in frus-tei's text (in a
+                     sample of every 23rd volume: hi 5,243 times, as in
+                     30<hi>th</hi>; ref 10). Everything else (p, head, item,
+                     label, note, cell, lb, pb, date, placeName…) gets a
+                     space before and after. -->
+                <inline qname="tei:hi"/>
+                <inline qname="tei:ref"/>
                 <facet dimension="hsg-category" expression="'documents'"/>
                 <facet dimension="hsg-publication" expression="'frus'"/>
-                <facet dimension="frus-volume-id" expression="idx:frus-volume-id(.)"/>
-                <facet dimension="frus-division-type" expression="idx:frus-division-type(.)"/>
+                <facet dimension="frus-volume-id" expression="tei:text/tei:body/tei:div ! idx:frus-volume-id(.)"/>
+                <facet dimension="frus-division-type" expression="tei:text/tei:body/tei:div ! idx:frus-division-type(.)"/>
                 <!-- TODO: `if="@type = ('section', 'document')"`  see HistoryAtState/hsg-jinks-data#15-->
-                <field analyzer="plain" name="hsg-fulltext" expression="." store="no"/>
-                <!-- The option fields: the same text, analyzed differently (see the chains above). None is stored: ft:highlight-field-matches computes an unstored field's text from the node (eXist feat/highlight-unstored-fields). -->
-                <field name="hsg-fulltext-stemmed" expression="." analyzer="stemmed" store="no"/>
-                <field name="hsg-fulltext-cased" expression="." analyzer="cased" store="no"/>
-                <field name="hsg-fulltext-punct" expression="." analyzer="punct" store="no"/>
-                <field name="hsg-fulltext-literal" expression="." analyzer="literal" store="no"/>
-                <field name="hsg-url" expression="idx:frus-url(.)"/>
-                <field name="frus-search-date-min" expression="idx:frus-date-min-string(.)"/>
-                <field name="frus-search-date-max" expression="idx:frus-date-max-string(.)"/>
-                <field name="hsg-date-min" expression="idx:frus-date-min(.)" binary="true" type="xs:dateTime"/>
-                <field name="hsg-date-max" expression="idx:frus-date-max(.)" binary="true" type="xs:dateTime"/>
-                <vector-field name="hsg-embedding" expression="."
+                <!-- The text fields: the same extracted text, analyzed
+                     differently (see the chains above). None is stored:
+                     ft:highlight-field-matches computes an unstored field's
+                     text from the node, with the same ignore and inline
+                     rules (eXist-db/exist#6916). -->
+                <field name="hsg-fulltext" analyzer="plain" store="no"/>
+                <field name="hsg-fulltext-stemmed" analyzer="stemmed" store="no"/>
+                <field name="hsg-fulltext-cased" analyzer="cased" store="no"/>
+                <field name="hsg-fulltext-punct" analyzer="punct" store="no"/>
+                <field name="hsg-fulltext-literal" analyzer="literal" store="no"/>
+                <field name="hsg-url" expression="tei:text/tei:body/tei:div ! idx:frus-url(.)"/>
+                <field name="frus-search-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min-string(.)"/>
+                <field name="frus-search-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max-string(.)"/>
+                <field name="hsg-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min(.)" binary="true" type="xs:dateTime"/>
+                <field name="hsg-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max(.)" binary="true" type="xs:dateTime"/>
+                <!-- The division's text, as before (not the footnotes): the
+                     model reads only the first 128 tokens anyway. -->
+                <vector-field name="hsg-embedding" expression="tei:text/tei:body/tei:div"
                     dimension="384" similarity="cosine"
                     embedding="local" model="all-MiniLM-L6-v2"/>
             </text>
