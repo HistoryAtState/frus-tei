@@ -4,6 +4,7 @@ module namespace idx="http://teipublisher.com/index";
 
 declare namespace tei="http://www.tei-c.org/ns/1.0";
 declare namespace dbk="http://docbook.org/ns/docbook";
+declare namespace xi="http://www.w3.org/2001/XInclude";
 
 declare variable $idx:app-root :=
     let $rawPath := system:get-module-load-path()
@@ -145,6 +146,19 @@ declare function idx:frus-date-max-string($div as element(tei:div)) as xs:string
     idx:frus-doc-dateTime($div, 'notAfter') ! translate(., ':-', '')
 };
 
+(: The day of a division's earliest date (@notBefore), YYYY-MM-DD, for the
+ : search timeline: the `date` field, and the hierarchical `date` facet of
+ : its year, month and day, which counts a search's hits per year, month or
+ : day from the index and filters a search to the dates picked on the
+ : timeline. They are the field and facet the jinks timeline profile reads.
+ : Every dated division has one; a division whose dates span several days
+ : has its first. :)
+declare function idx:frus-date-day($div as element(tei:div)) as xs:string? {
+    let $min := idx:frus-doc-dateTime($div, 'notBefore')
+    where matches($min, '^\d{4}-\d{2}-\d{2}')
+    return substring($min, 1, 10)
+};
+
 declare function idx:frus-volume-id($div as element(tei:div)) as xs:string? {
     (root($div)//tei:teiHeader//tei:bibl[@type = 'frus-volume-id']/string(),
      root($div)/tei:TEI/@xml:id/string())[. ne ''][1]
@@ -156,4 +170,30 @@ declare function idx:frus-url($div as element(tei:div)) as xs:string? {
 
 declare function idx:frus-division-type($div as element(tei:div)) as xs:string? {
     root($div)//tei:teiHeader//tei:bibl[@type = 'frus-division-type']/string()[. ne ''][1]
+};
+
+(:~
+ : Where search shows a division. "leaf" for a division whose text is all
+ : its own: documents, and the front matter, back matter, chapters and
+ : sections that include nothing but their own attachments. These are the
+ : search results. "container" for a division that includes other
+ : divisions (most chapters, subchapters and compilations): search rolls
+ : these up above the results. Empty for a table of contents, which only
+ : repeats the volume's headings, for a division not yet published (a
+ : division type ending in "-pending", such as document-pending), and for
+ : a file with no division type: search leaves all three out, and they get
+ : no embedding.
+ :
+ : An attachment's xml:id is its owner's followed by "-a" and a number
+ : (d297-a1, preface-a1): across frus-tei, an xi:include points at an
+ : attachment exactly when its xpointer has that form.
+ :)
+declare function idx:frus-search-role($div as element(tei:div)) as xs:string? {
+    let $type := idx:frus-division-type($div)
+    let $subtype := root($div)//tei:teiHeader//tei:bibl[@type = 'frus-division-subtype']/string()
+    let $attachment := '^' || replace($div/@xml:id, '([.\\?*+^$|(){}\[\]])', '\\$1') || '-a\d+$'
+    return
+        if (empty($type) or $type eq 'toc' or ends-with($type, '-pending') or $subtype = 'table-of-contents') then ()
+        else if ($div//xi:include[not(matches(@xpointer, $attachment))]) then 'container'
+        else 'leaf'
 };
