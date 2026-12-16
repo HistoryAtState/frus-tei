@@ -1,0 +1,176 @@
+<collection xmlns="http://exist-db.org/collection-config/1.0">
+    <index xmlns:tei="http://www.tei-c.org/ns/1.0" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:dbk="http://docbook.org/ns/docbook">
+        <fulltext default="none" attributes="false"/>
+        <!-- vector-store=db: persist embeddings in vector.dbx (eXist 7 with the
+             vector extension). hsg-embedding backs hybrid sitewide search in
+             hsg-jinks (see its doc/OPS.md). -->
+        <lucene vector-store="db">
+            <!-- the module is stored next to this configuration by pre-install.xql, outside the data collection:
+                 indexing reads it while documents are stored, see eXist-db/exist#7039 -->
+            <module uri="http://teipublisher.com/index" prefix="idx" at="xmldb:exist:///db/system/config/db/apps/frus-tei/index.xql"/>
+            <analyzer class="org.exist.indexing.lucene.analyzers.NoDiacriticsStandardAnalyzer">
+                <param name="stopwords" type="org.apache.lucene.analysis.util.CharArraySet"/>
+            </analyzer>
+            <!-- Analyzer chains (eXist 7 lucene analyzer chains) for hsg-jinks's search
+                 options. plain is the default field's: words are runs of non-space
+                 characters without the punctuation around them, split at em dashes
+                 (a pattern tokenizer, so highlights cover the word only); possessives
+                 dropped; each word indexed whole and in its parts (U.S.-Soviet:
+                 u.s.-soviet, u.s, soviet) but the parts never
+                 joined, so U.S. is not "us"; at query time a word is kept whole;
+                 lower-cased and folded (so F-16 equals F–16). cased keeps case; stemmed
+                 adds English (Porter) stemming; punct and literal keep words as written
+                 (no parts; literal keeps case too). -->
+            <analyzer id="plain">
+                <index>
+                    <tokenizer name="pattern" pattern="[^\s\p{P}](?:[^\s—―]*[^\s\p{P}])?" group="0"/>
+                    <filter name="length" min="1" max="255"/>
+                    <filter name="englishPossessive"/>
+                    <filter name="wordDelimiterGraph" preserveOriginal="1" splitOnNumerics="0"/>
+                    <filter name="flattenGraph"/>
+                    <filter name="lowercase"/>
+                    <filter name="asciiFolding"/>
+                </index>
+                <query>
+                    <tokenizer name="pattern" pattern="[^\s\p{P}](?:[^\s—―]*[^\s\p{P}])?" group="0"/>
+                    <filter name="length" min="1" max="255"/>
+                    <filter name="englishPossessive"/>
+                    <filter name="lowercase"/>
+                    <filter name="asciiFolding"/>
+                </query>
+            </analyzer>
+            <analyzer id="cased">
+                <index>
+                    <tokenizer name="pattern" pattern="[^\s\p{P}](?:[^\s—―]*[^\s\p{P}])?" group="0"/>
+                    <filter name="length" min="1" max="255"/>
+                    <filter name="englishPossessive"/>
+                    <filter name="wordDelimiterGraph" preserveOriginal="1" splitOnNumerics="0"/>
+                    <filter name="flattenGraph"/>
+                    <filter name="asciiFolding"/>
+                </index>
+                <query>
+                    <tokenizer name="pattern" pattern="[^\s\p{P}](?:[^\s—―]*[^\s\p{P}])?" group="0"/>
+                    <filter name="length" min="1" max="255"/>
+                    <filter name="englishPossessive"/>
+                    <filter name="asciiFolding"/>
+                </query>
+            </analyzer>
+            <analyzer id="punct">
+                <tokenizer name="pattern" pattern="[^\s\p{P}](?:[^\s—―]*[^\s\p{P}])?" group="0"/>
+                <filter name="length" min="1" max="255"/>
+                <filter name="lowercase"/>
+                <filter name="asciiFolding"/>
+            </analyzer>
+            <analyzer id="literal">
+                <tokenizer name="pattern" pattern="[^\s\p{P}](?:[^\s—―]*[^\s\p{P}])?" group="0"/>
+                <filter name="length" min="1" max="255"/>
+                <filter name="asciiFolding"/>
+            </analyzer>
+            <analyzer id="stemmed">
+                <index>
+                    <tokenizer name="pattern" pattern="[^\s\p{P}](?:[^\s—―]*[^\s\p{P}])?" group="0"/>
+                    <filter name="length" min="1" max="255"/>
+                    <filter name="englishPossessive"/>
+                    <filter name="wordDelimiterGraph" preserveOriginal="1" splitOnNumerics="0"/>
+                    <filter name="flattenGraph"/>
+                    <filter name="lowercase"/>
+                    <filter name="asciiFolding"/>
+                    <filter name="porterStem"/>
+                </index>
+                <query>
+                    <tokenizer name="pattern" pattern="[^\s\p{P}](?:[^\s—―]*[^\s\p{P}])?" group="0"/>
+                    <filter name="length" min="1" max="255"/>
+                    <filter name="englishPossessive"/>
+                    <filter name="lowercase"/>
+                    <filter name="asciiFolding"/>
+                    <filter name="porterStem"/>
+                </query>
+            </analyzer>
+            <!-- Division-level index backing hsg-jinks's sitewide search
+                 (OP#1316), on each division file's tei:TEI rather than its
+                 tei:div. Every v2 division file holds exactly one division,
+                 so a TEI hit stands for it; the TEI's extracted text is the
+                 division's text followed by its footnotes, which v2 keeps in
+                 tei:standOff, outside the div. The text fields have no
+                 expression, so they get eXist's extracted text, with the
+                 ignore and inline rules below applied (a field with an
+                 expression gets its result's string value, which applies
+                 neither and runs adjacent elements together). Facets and the
+                 other fields take the division, tei:text/tei:body/tei:div
+                 (where every division file has it, never nested); a file
+                 without one (a volume's root file) yields empty values.
+                 Fields carry no "if" guards because conditional field storage
+                 silently breaks on current eXist. -->
+            <text qname="tei:TEI">
+                <!-- Left out, adding no space: the header (metadata), page
+                     images, forme work, graphics, generated divisions, and
+                     a volume file's xi:includes. Empty milestones (pb, cb,
+                     anchor) are not ignored: they carry no text, and as
+                     block elements they add a space, which keeps the words
+                     either side apart where a pb falls mid-sentence with no
+                     whitespace ("gained<pb/>by"). -->
+                <ignore qname="tei:teiHeader"/>
+                <ignore qname="tei:facsimile"/>
+                <ignore qname="tei:fw"/>
+                <ignore qname="tei:graphic"/>
+                <ignore qname="tei:divGen"/>
+                <ignore qname="xi:include"/>
+                <!-- Inline elements join the text around them; only hi and
+                     ref abut word characters in frus-tei's text (in a
+                     sample of every 23rd volume: hi 5,243 times, as in
+                     30<hi>th</hi>; ref 10). Everything else (p, head, item,
+                     label, note, cell, lb, pb, date, placeName…) gets a
+                     space before and after. -->
+                <inline qname="tei:hi"/>
+                <inline qname="tei:ref"/>
+                <facet dimension="hsg-category" expression="'documents'"/>
+                <facet dimension="hsg-publication" expression="'frus'"/>
+                <facet dimension="frus-volume-id" expression="tei:text/tei:body/tei:div ! idx:frus-volume-id(.)"/>
+                <facet dimension="frus-division-type" expression="tei:text/tei:body/tei:div ! idx:frus-division-type(.)"/>
+                <!-- "leaf" for a division whose text is all its own, "container"
+                     for one that includes other divisions; none for a table of
+                     contents (idx:frus-search-role). Search lists leaves and
+                     rolls containers up above them. -->
+                <facet dimension="frus-search-role" expression="tei:text/tei:body/tei:div ! idx:frus-search-role(.)"/>
+                <!-- The year, month and day of a division's earliest date, for
+                     the search timeline's counts and date picks; with the
+                     date field below, what the jinks timeline profile reads
+                     (idx:frus-date-day). -->
+                <facet dimension="date" expression="tei:text/tei:body/tei:div ! idx:frus-date-day(.) => tokenize('-')" hierarchical="yes"/>
+                <!-- TODO: `if="@type = ('section', 'document')"`  see HistoryAtState/hsg-jinks-data#15-->
+                <!-- The text fields: the same extracted text, analyzed
+                     differently (see the chains above). None is stored:
+                     ft:highlight-field-matches computes an unstored field's
+                     text from the node, with the same ignore and inline
+                     rules (eXist-db/exist#6916). -->
+                <field name="hsg-fulltext" analyzer="plain" store="no"/>
+                <field name="hsg-fulltext-stemmed" analyzer="stemmed" store="no"/>
+                <field name="hsg-fulltext-cased" analyzer="cased" store="no"/>
+                <field name="hsg-fulltext-punct" analyzer="punct" store="no"/>
+                <field name="hsg-fulltext-literal" analyzer="literal" store="no"/>
+                <!-- A volume's own title, number and years ("China,
+                     1973–1976", "Volume XVIII", "1969–1976"), not the series
+                     title every volume shares, for the search page's rollup
+                     of volume titles. Only a volume's _includes.xml has a
+                     seriesStmt of its own: the other files xi:include it. -->
+                <field name="hsg-volume-title" analyzer="plain" store="no"
+                    expression="tei:teiHeader//tei:seriesStmt/tei:title[@type = ('volume', 'volume-number', 'sub-series')]"/>
+                <field name="hsg-url" expression="tei:text/tei:body/tei:div ! idx:frus-url(.)"/>
+                <field name="frus-search-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min-string(.)"/>
+                <field name="frus-search-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max-string(.)"/>
+                <field name="date" expression="tei:text/tei:body/tei:div ! idx:frus-date-day(.)" type="xs:date"/>
+                <field name="hsg-date-min" expression="tei:text/tei:body/tei:div ! idx:frus-date-min(.)" binary="true" type="xs:dateTime"/>
+                <field name="hsg-date-max" expression="tei:text/tei:body/tei:div ! idx:frus-date-max(.)" binary="true" type="xs:dateTime"/>
+                <!-- The division's text, as before (not the footnotes): the
+                     model reads only the first 128 tokens anyway. Every
+                     division with a search role gets one, containers too, so
+                     their titles can be found by meaning; search filters by
+                     role. Tables of contents and divisions not yet published
+                     (division types ending in "-pending") get none. -->
+                <vector-field name="hsg-embedding" expression="tei:text/tei:body/tei:div[exists(idx:frus-search-role(.))]"
+                    dimension="384" similarity="cosine"
+                    embedding="local" model="all-MiniLM-L6-v2"/>
+            </text>
+        </lucene>
+    </index>
+</collection>
