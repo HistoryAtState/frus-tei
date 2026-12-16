@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:id="frus1958-60v14_errata" xmlns="http://www.tei-c.org/ns/1.0"
+    xmlns:xi="http://www.w3.org/2001/XInclude">
+    <teiHeader>
+        <fileDesc>
+            <titleStmt>
+                <title>Errata</title>
+            </titleStmt>
+            <xi:include href="../frus1958-60v14_includes.xml" xpointer="publicationStmt"/>
+            <xi:include href="../frus1958-60v14_includes.xml" xpointer="seriesStmt"/>
+            <notesStmt>
+                <relatedItem
+                    target="https://history.state.gov/historicaldocuments/frus1958-60v14/errata"
+                    type="canonical"/>
+                <relatedItem target="index.xml" type="prev"/>
+                <relatedItem type="next"/>
+                <relatedItem target="../frus1958-60v14.xml" type="parent"/>
+            </notesStmt>
+            <sourceDesc>
+                <bibl type="frus-volume-id">frus1958-60v14</bibl>
+                <bibl type="frus-division-id">errata</bibl>
+                <bibl type="frus-division-type">section</bibl>
+                <bibl type="frus-division-subtype">errata</bibl>
+                <bibl type="frus-print-pages"><biblScope from="794" to="794" unit="page"
+                        >794</biblScope></bibl>
+            </sourceDesc>
+        </fileDesc>
+        <profileDesc>
+            <settingDesc>
+                <setting>
+                    <date ana="#date_undated-inferred-from-volume-rules"
+                        notAfter="1960-12-31T16:24:00-05:00" notBefore="1958-02-06T00:00:00-05:00"
+                        type="frus-doc-dateTime"/>
+                </setting>
+            </settingDesc>
+        </profileDesc>
+        <xi:include
+            href="https://static.history.state.gov/frus-tei-guidelines/current/frus-encodingDesc.xml"
+            xpointer="encodingDesc"/>
+    </teiHeader>
+    <text>
+        <body>
+            <div xml:id="errata">
+                <pb facs="0815" n="785" xml:id="pg785"/>
+                <pb facs="0816" n="786" xml:id="pg786"/>
+                <pb facs="0817" n="787" xml:id="pg787"/>
+                <pb facs="0818" n="788" xml:id="pg788"/>
+                <pb facs="0819" n="789" xml:id="pg789"/>
+                <pb facs="0820" n="790" xml:id="pg790"/>
+                <pb facs="0821" n="791" xml:id="pg791"/>
+                <pb facs="0822" n="792" xml:id="pg792"/>
+                <pb facs="0823" n="793" xml:id="pg793"/>
+                <pb facs="0824" n="794" xml:id="pg794"/>
+                <head>Errata</head>
+                <p>The following change has been made to <ref target="frus:frus1958-60v14"><hi
+                            rendition="#italic">Foreign Relations</hi>, 1958–1960, Africa, Volume
+                        XIV</ref>. Please be aware that printed volumes have not been revised.
+                    <!--Revised information is in italic.--></p>
+                <list type="simple">
+                    <item><hi rendition="#bold">1. <ref target="frus:frus1958-60v14/pg689">Document
+                                318, Page 689</ref> (date of correction: January 2,
+                        2013)</hi></item>
+                    <item>The citation to “Document 13 and footnote 1 thereto” in Footnote 1 has
+                        been corrected to read “Document 13”.</item>
+                </list>
+            </div>
+        </body>
+    </text>
+</TEI>

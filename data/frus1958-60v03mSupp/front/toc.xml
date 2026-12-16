@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:id="frus1958-60v03mSupp_toc" xmlns="http://www.tei-c.org/ns/1.0"
+    xmlns:xi="http://www.w3.org/2001/XInclude">
+    <teiHeader>
+        <fileDesc>
+            <titleStmt>
+                <title>Contents</title>
+            </titleStmt>
+            <xi:include href="../frus1958-60v03mSupp_includes.xml" xpointer="publicationStmt"/>
+            <xi:include href="../frus1958-60v03mSupp_includes.xml" xpointer="seriesStmt"/>
+            <notesStmt>
+                <relatedItem
+                    target="https://history.state.gov/historicaldocuments/frus1958-60v03mSupp/toc"
+                    type="canonical"/>
+                <relatedItem target="preface.xml" type="prev"/>
+                <relatedItem target="sources.xml" type="next"/>
+                <relatedItem target="../frus1958-60v03mSupp.xml" type="parent"/>
+            </notesStmt>
+            <sourceDesc>
+                <bibl type="frus-volume-id">frus1958-60v03mSupp</bibl>
+                <bibl type="frus-division-id">toc</bibl>
+                <bibl type="frus-division-type">section</bibl>
+                <bibl type="frus-division-subtype">table-of-contents</bibl>
+            </sourceDesc>
+        </fileDesc>
+        <profileDesc>
+            <settingDesc>
+                <setting>
+                    <date ana="#date_undated-inferred-from-volume-rules"
+                        notAfter="1960-12-30T23:59:59-05:00" notBefore="1957-11-12T00:00:00-05:00"
+                        type="frus-doc-dateTime"/>
+                </setting>
+            </settingDesc>
+        </profileDesc>
+        <xi:include
+            href="https://static.history.state.gov/frus-tei-guidelines/current/frus-encodingDesc.xml"
+            xpointer="encodingDesc"/>
+    </teiHeader>
+    <text>
+        <body>
+            <div xml:id="toc">
+                <pb facs="0012" n="XI" type="typeset" xml:id="pgXI"/>
+                <pb facs="dfm-12" n="XI" type="facsimile" xml:id="dfm-12"/>
+                <head>Contents</head>
+                <list>
+                    <item><ref target="frus:frus1958-60v03mSupp/preface">Preface</ref>
+                        <ref target="frus:frus1958-60v03mSupp/pgIII">III</ref></item>
+                    <item><ref target="frus:frus1958-60v03mSupp/sources">List of Sources</ref>
+                        <ref target="frus:frus1958-60v03mSupp/pgXIII">XIII</ref></item>
+                    <item><ref target="frus:frus1958-60v03mSupp/terms">List of Abbreviations</ref>
+                        <ref target="frus:frus1958-60v03mSupp/pgXVII">XVII</ref></item>
+                    <item><ref target="frus:frus1958-60v03mSupp/persons">List of Persons</ref>
+                        <ref target="frus:frus1958-60v03mSupp/pgXXI">XXI</ref></item>
+                    <item><ref target="frus:frus1958-60v03mSupp/summary">Summary of Print Volume
+                            III</ref>
+                        <ref target="frus:frus1958-60v03mSupp/pgXXVII">XXVII</ref></item>
+                    <item><ref target="frus:frus1958-60v03mSupp/documents">List of Documents</ref>
+                        <ref target="frus:frus1958-60v03mSupp/pgXXXIX">XXXIX</ref></item>
+                </list>
+                <gap reason="convenience" unit="pages"/>
+            </div>
+        </body>
+    </text>
+</TEI>

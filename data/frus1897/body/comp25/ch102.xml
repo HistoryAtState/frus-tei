@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:id="frus1897_ch102" xmlns="http://www.tei-c.org/ns/1.0"
+    xmlns:xi="http://www.w3.org/2001/XInclude">
+    <teiHeader>
+        <fileDesc>
+            <titleStmt>
+                <title>Release of Anton Yablkouski</title>
+            </titleStmt>
+            <xi:include href="../../frus1897_includes.xml" xpointer="publicationStmt"/>
+            <xi:include href="../../frus1897_includes.xml" xpointer="seriesStmt"/>
+            <notesStmt>
+                <relatedItem target="https://history.state.gov/historicaldocuments/frus1897/ch102"
+                    type="canonical"/>
+                <relatedItem target="ch101/d436.xml" type="prev"/>
+                <relatedItem target="ch102/d437.xml" type="next"/>
+                <relatedItem target="../comp25.xml" type="parent"/>
+            </notesStmt>
+            <sourceDesc>
+                <bibl type="frus-volume-id">frus1897</bibl>
+                <bibl type="frus-division-id">ch102</bibl>
+                <bibl type="frus-division-n">102</bibl>
+                <bibl type="frus-division-type">chapter</bibl>
+                <bibl type="frus-division-subtype"/>
+                <bibl type="frus-print-pages"><biblScope from="446" to="447" unit="page"
+                        >446–47</biblScope></bibl>
+            </sourceDesc>
+        </fileDesc>
+        <profileDesc>
+            <settingDesc>
+                <setting>
+                    <date notAfter="1897-02-01T23:59:59-05:00" notBefore="1897-02-01T00:00:00-05:00"
+                        type="frus-doc-dateTime"/>
+                </setting>
+            </settingDesc>
+        </profileDesc>
+        <xi:include
+            href="https://static.history.state.gov/frus-tei-guidelines/current/frus-encodingDesc.xml"
+            xpointer="encodingDesc"/>
+    </teiHeader>
+    <text>
+        <body>
+            <div xml:id="ch102">
+                <pb facs="0480" n="446" sameAs="frus:frus1897/pg446"/>
+                <head>Release of Anton Yablkouski<anchor n="3" xml:id="ch102-f1"/></head>
+                <xi:include href="ch102/d437.xml" xpointer="d437"/>
+            </div>
+        </body>
+    </text>
+    <standOff>
+        <listAnnotation>
+            <note corresp="#ch102-f1" n="3" xml:id="ch102-f1-content">
+                <p>For previous correspondence in this case see <ref target="frus:frus1895p2/pg1096"
+                        >Foreign Relations, 1895, Part ii, pp. 1096</ref>–<ref
+                        target="frus:frus1895p2/pg1113">1113</ref>, and <ref
+                        target="frus:frus1896/pg507">Foreign Relations, 1896, pp. 507</ref>–<ref
+                        target="frus:frus1896/pg509">509</ref>.</p>
+            </note>
+        </listAnnotation>
+    </standOff>
+</TEI>

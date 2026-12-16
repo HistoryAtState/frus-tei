@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:id="frus1875v02_d131-a21-a1" xmlns="http://www.tei-c.org/ns/1.0"
+    xmlns:xi="http://www.w3.org/2001/XInclude">
+    <teiHeader>
+        <fileDesc>
+            <titleStmt>
+                <title>indorsement.</title>
+            </titleStmt>
+            <xi:include href="../../frus1875v02_includes.xml" xpointer="publicationStmt"/>
+            <xi:include href="../../frus1875v02_includes.xml" xpointer="seriesStmt"/>
+            <notesStmt>
+                <relatedItem
+                    target="https://history.state.gov/historicaldocuments/frus1875v02/d131#d131-a21-a1"
+                    type="canonical"/>
+                <relatedItem target="d131-a21.xml" type="prev"/>
+                <relatedItem target="d132.xml" type="next"/>
+                <relatedItem target="d131-a21.xml" type="parent"/>
+                <relatedItem target="d131-a21.xml" type="attachment-source"/>
+            </notesStmt>
+            <sourceDesc>
+                <bibl type="frus-volume-id">frus1875v02</bibl>
+                <bibl type="frus-division-id">d131-a21-a1</bibl>
+                <bibl type="frus-division-n">131.21.1</bibl>
+                <bibl type="frus-division-type">document</bibl>
+                <bibl type="frus-division-subtype">historical-document</bibl>
+                <bibl type="frus-print-pages"><biblScope from="909" to="909" unit="page"
+                        >909</biblScope></bibl>
+                <bibl type="frus-identifying-mark"/>
+            </sourceDesc>
+        </fileDesc>
+        <profileDesc>
+            <settingDesc>
+                <setting>
+                    <placeName>Saint Louis</placeName>
+                    <date calendar="gregorian" when="1875-04-02">April 2, 1875</date>
+                    <date notAfter="1875-04-02T23:59:59-05:00" notBefore="1875-04-02T00:00:00-05:00"
+                        type="frus-doc-dateTime"/>
+                </setting>
+            </settingDesc>
+        </profileDesc>
+        <xi:include
+            href="https://static.history.state.gov/frus-tei-guidelines/current/frus-encodingDesc.xml"
+            xpointer="encodingDesc"/>
+    </teiHeader>
+    <text>
+        <body>
+            <div xml:id="d131-a21-a1">
+                <pb facs="0255" n="909" sameAs="frus:frus1875v02/pg909"/>
+                <head><hi rendition="#small-caps">indorsement.</hi></head>
+                <opener><dateline rendition="#float-right"><hi rendition="#small-caps">Headquarters
+                            of the Army</hi>,<lb/><placeName><hi rendition="#italic">Saint
+                                Louis</hi></placeName>, <date calendar="gregorian" when="1875-04-02"
+                                ><hi rendition="#italic">April</hi> 2,
+                    1875</date>.</dateline></opener>
+                <p>Respectfully forwarded to the Secretary of War.</p>
+                <closer><signed>W. T. SHERMAN, <hi rendition="#italic"
+                    >General.</hi></signed></closer>
+            </div>
+        </body>
+    </text>
+</TEI>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:id="frus1885_d61-a5-a2" xmlns="http://www.tei-c.org/ns/1.0"
+    xmlns:xi="http://www.w3.org/2001/XInclude">
+    <teiHeader>
+        <fileDesc>
+            <titleStmt>
+                <title>Same to same.</title>
+            </titleStmt>
+            <xi:include href="../../frus1885_includes.xml" xpointer="publicationStmt"/>
+            <xi:include href="../../frus1885_includes.xml" xpointer="seriesStmt"/>
+            <notesStmt>
+                <relatedItem
+                    target="https://history.state.gov/historicaldocuments/frus1885/d61#d61-a5-a2"
+                    type="canonical"/>
+                <relatedItem target="d61-a5-a1.xml" type="prev"/>
+                <relatedItem target="d61-a5-a3.xml" type="next"/>
+                <relatedItem target="d61-a5.xml" type="parent"/>
+                <relatedItem target="d61-a5.xml" type="attachment-source"/>
+            </notesStmt>
+            <sourceDesc>
+                <bibl type="frus-volume-id">frus1885</bibl>
+                <bibl type="frus-division-id">d61-a5-a2</bibl>
+                <bibl type="frus-division-n">61.5.2</bibl>
+                <bibl type="frus-division-type">document</bibl>
+                <bibl type="frus-division-subtype">historical-document</bibl>
+                <bibl type="frus-print-pages"><biblScope from="94" to="94" unit="page"
+                        >94</biblScope></bibl>
+                <bibl type="frus-identifying-mark"/>
+            </sourceDesc>
+        </fileDesc>
+        <profileDesc>
+            <settingDesc>
+                <setting>
+                    <placeName>Tegucigalpa</placeName>
+                    <date calendar="gregorian" when="1885-03-21">March 21, 1885</date>
+                    <date notAfter="1885-03-21T23:59:59-05:00" notBefore="1885-03-21T00:00:00-05:00"
+                        type="frus-doc-dateTime"/>
+                </setting>
+            </settingDesc>
+        </profileDesc>
+        <xi:include
+            href="https://static.history.state.gov/frus-tei-guidelines/current/frus-encodingDesc.xml"
+            xpointer="encodingDesc"/>
+    </teiHeader>
+    <text>
+        <body>
+            <div xml:id="d61-a5-a2">
+                <pb facs="0222" n="94" sameAs="frus:frus1885/pg94"/>
+                <head><hi rendition="#italic">Same to same.</hi></head>
+                <opener><dateline rendition="#float-right"><placeName><hi rendition="#small-caps"
+                                >Tegucigalpa</hi></placeName>, <date calendar="gregorian"
+                            when="1885-03-21"><hi rendition="#italic">March</hi> 21,
+                        1885</date>.</dateline></opener>
+                <p>I confirm my telegram of this morning. I leave for the frontier within an hour.
+                    My plan is purely defensive; but if I am invaded I shall invade.</p>
+                <closer><signed>BOGRAN</signed>.</closer>
+            </div>
+        </body>
+    </text>
+</TEI>
