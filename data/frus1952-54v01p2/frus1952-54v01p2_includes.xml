@@ -38,25 +38,6 @@
                 <p>Volume-level shared header fragments; derived from the legacy volume.</p>
             </sourceDesc>
         </fileDesc>
-        <encodingDesc xml:id="volume-prefixes">
-            <!-- the compact cross-reference form (TEI P5 16.2.3): consumers
-                         expand frus:VOLUME/DIVISION to the canonical URL; the
-                         per-volume {project-id}_catalog.xml maps those URLs to local files -->
-            <listPrefixDef>
-                <!-- first match wins (TEI P5 16.2.3). An attachment has no page
-                             of its own: it is shown beneath its document, so
-                             frus:VOLUME/d35-a1 is d35#d35-a1, and a point inside it
-                             (frus:VOLUME/d35-a1#d35-f1) is d35#d35-f1 -->
-                <prefixDef ident="frus" matchPattern="([a-z0-9\-]+)/([^/#]+?)((-a\d+)+)$"
-                    replacementPattern="https://history.state.gov/historicaldocuments/$1/$2#$2$3"/>
-                <prefixDef ident="frus" matchPattern="([a-z0-9\-]+)/([^/#]+?)(-a\d+)+(#.+)$"
-                    replacementPattern="https://history.state.gov/historicaldocuments/$1/$2$4"/>
-                <prefixDef ident="frus" matchPattern="([a-z0-9\-]+)/(.+)$"
-                    replacementPattern="https://history.state.gov/historicaldocuments/$1/$2"/>
-                <prefixDef ident="frus" matchPattern="([a-z0-9\-]+)$"
-                    replacementPattern="https://history.state.gov/historicaldocuments/$1"/>
-            </listPrefixDef>
-        </encodingDesc>
     </teiHeader>
     <facsimile xml:id="facsimile">
         <surface start="#pgA1">
